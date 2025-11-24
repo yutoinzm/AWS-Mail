@@ -1,20 +1,26 @@
 #!/usr/bin/env node
-import * as cdk from 'aws-cdk-lib/core';
+import * as cdk from 'aws-cdk-lib';
 import { CdkBlogTestStack } from '../lib/cdk-blog-test-stack';
 
 const app = new cdk.App();
-new CdkBlogTestStack(app, 'CdkBlogTestStack', {
-  /* If you don't specify 'env', this stack will be environment-agnostic.
-   * Account/Region-dependent features and context lookups will not work,
-   * but a single synthesized template can be deployed anywhere. */
 
-  /* Uncomment the next line to specialize this stack for the AWS Account
-   * and Region that are implied by the current CLI configuration. */
-  // env: { account: process.env.CDK_DEFAULT_ACCOUNT, region: process.env.CDK_DEFAULT_REGION },
+// 検証用メールアドレスを環境変数またはコンテキストから取得
+const testEmail = app.node.tryGetContext('testEmail') || process.env.TEST_EMAIL;
 
-  /* Uncomment the next line if you know exactly what Account and Region you
-   * want to deploy the stack to. */
-  // env: { account: '123456789012', region: 'us-east-1' },
+if (!testEmail) {
+  throw new Error(
+    'テスト用メールアドレスが指定されていません。\n' +
+    '以下のいずれかの方法で指定してください:\n' +
+    '1. 環境変数: export TEST_EMAIL=your@email.com\n' +
+    '2. コンテキスト: cdk deploy -c testEmail=your@email.com'
+  );
+}
 
-  /* For more information, see https://docs.aws.amazon.com/cdk/latest/guide/environments.html */
+new CdkBlogTestStack(app, 'AwsMailTestStack', {
+  testEmailAddress: testEmail,
+  env: {
+    account: process.env.CDK_DEFAULT_ACCOUNT,
+    region: process.env.CDK_DEFAULT_REGION || 'ap-northeast-1',
+  },
+  description: 'AWS SNS/SES メール通知検証用スタック',
 });
